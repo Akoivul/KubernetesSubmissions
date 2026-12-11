@@ -1,10 +1,6 @@
 name: Release application
 
 on:
-  push:
-    paths:
-      - "the_project/**"
-      - ".github/workflows/main.yaml"
   workflow_dispatch:
 
 permissions:

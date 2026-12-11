@@ -15,9 +15,15 @@ spec:
     spec:
       containers:
         - name: ping-pong
-          image: akoivul/ping-pong:3.4
+          image: akoivul/ping-pong:4.1
           env:
             - name: PORT
               value: "3000"
             - name: DATABASE_URL
               value: "postgres://postgres:password@postgres-svc:5432/postgres"
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000

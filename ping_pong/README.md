@@ -5,7 +5,10 @@ Responds to GET requests at `/pingpong` with "pong `count`" where `count` is the
 ## Run in k3d
 
 ```bash
-k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 --k3s-arg '--disable=traefik@server:0'
+kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/latest/download/install.yaml
+kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=180s
+kubectl apply -f ../k3d/gatewayclass.yaml
 kubectl create namespace exercises
 kubectl apply -f manifests/
 kubectl apply -f ../log_output/manifests/
@@ -15,7 +18,7 @@ View at http://localhost:8081/pingpong after a short time.
 
 ## Run in GKE
 
-Make sure the cluster has Gateway API enabled.
+To run this version in GKE, change gatewayClassName in ../log_output/manifests/gateway.yaml to `gke-l7-global-external-managed`. The cluster needs the Gateway API enabled.
 
 ```bash
 kubectl create namespace exercises

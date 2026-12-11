@@ -20,7 +20,7 @@ def read_info():
 
 def get_pings():
     try:
-        with urllib.request.urlopen("http://ping-pong-svc:2346/pings") as r:
+        with urllib.request.urlopen("http://ping-pong-svc:2346/pings", timeout=2) as r:
             return r.read().decode()
     except Exception:
         return "unavailable"
@@ -28,11 +28,17 @@ def get_pings():
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        body = (
-            f"file content: {read_info()}\n"
-            f"env variable: MESSAGE={os.environ.get('MESSAGE')}\n"
-            f"{read_log()}\nPing / Pongs: {get_pings()}"
-        )
+        if self.path == "/healthz":
+            if get_pings() == "unavailable":
+                self.send_error(500, "Ping-pong not available")
+                return
+            body = "ok"
+        else:
+            body = (
+                f"file content: {read_info()}\n"
+                f"env variable: MESSAGE={os.environ.get('MESSAGE')}\n"
+                f"{read_log()}\nPing / Pongs: {get_pings()}"
+            )
         self.send_response(200)
         self.end_headers()
         self.wfile.write(body.encode())

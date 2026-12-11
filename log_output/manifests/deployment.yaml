@@ -26,7 +26,7 @@ spec:
             - name: shared-files
               mountPath: /files
         - name: reader
-          image: akoivul/log-output-reader:2.5
+          image: akoivul/log-output-reader:4.1
           env:
             - name: MESSAGE
               valueFrom:
@@ -38,3 +38,9 @@ spec:
               mountPath: /files
             - name: config
               mountPath: /config
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000
