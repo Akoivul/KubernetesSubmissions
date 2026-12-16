@@ -65,3 +65,9 @@ Cons:
 - Required work for maintenance is higher as everything needs to be done manually
 - No backups by default and need to be built
 - Restoring requires more work as everything is done manually
+
+## Exercise 4.3:
+
+```
+sum(kube_pod_info{namespace="prometheus", created_by_kind="StatefulSet"})
+```
