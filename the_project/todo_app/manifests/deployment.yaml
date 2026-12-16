@@ -21,7 +21,7 @@ spec:
             claimName: todo-image-claim
       containers:
         - name: todo-app
-          image: akoivul/todo-app:2.6
+          image: akoivul/todo-app:4.2
           resources:
             requests:
               cpu: "10m"
@@ -32,6 +32,18 @@ spec:
           envFrom:
             - configMapRef:
                 name: todo-app-config
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /readyz
+              port: 3000
+          livenessProbe:
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000
           volumeMounts:
             - name: image-cache
               mountPath: /files

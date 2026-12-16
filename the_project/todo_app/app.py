@@ -4,14 +4,17 @@ import os
 import signal
 import sys
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 PORT = int(os.environ["PORT"])
 BACKEND_URL = os.environ["BACKEND_URL"]
+BACKEND_HEALTH_URL = os.environ["BACKEND_HEALTH_URL"]
 IMAGE_URL = os.environ["IMAGE_URL"]
 IMAGE_PATH = os.environ["IMAGE_PATH"]
 IMAGE_MAX_AGE = int(os.environ["IMAGE_MAX_AGE"])
+is_healthy = True
 
 HTML = """<!DOCTYPE html>
 <html>
@@ -26,6 +29,9 @@ HTML = """<!DOCTYPE html>
     <h3>Write new todos here:</h3>
       <input type="text" name="todo" maxlength="140">
       <button type="submit">Send</button>
+    </form>
+    <form method="post" action="/break">
+      <button type="submit" style="background-color: red; color: white;">Break the app</button>
     </form>
     <ul>
 {todos}
@@ -56,6 +62,20 @@ def get_todos():
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path == "/healthz":
+            self.send_response(200 if is_healthy else 500)
+            self.end_headers()
+            return
+        if self.path == "/readyz":
+            try:
+                with urllib.request.urlopen(BACKEND_HEALTH_URL, timeout=2):
+                    status = 200
+            except (urllib.error.URLError, TimeoutError) as e:
+                print(f"Backend is not ready: {e}", flush=True)
+                status = 503
+            self.send_response(status)
+            self.end_headers()
+            return
         if self.path == "/":
             refresh_image()
             items = "".join(f"<li>{html.escape(t)}</li>" for t in get_todos())
@@ -73,6 +93,19 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         else:
             self.send_error(404)
+
+    def do_POST(self):
+        global is_healthy
+        if self.path != "/break":
+            self.send_error(404)
+            return
+        is_healthy = False
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(
+            b"System Failure - The Todo App is currently unhealthy. Please wait for recovery."
+        )
 
 
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))

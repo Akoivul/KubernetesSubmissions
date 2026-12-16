@@ -6,6 +6,7 @@ metadata:
 data:
   PORT: "3000"
   BACKEND_URL: "http://todo-backend-svc:2345/todos"
+  BACKEND_HEALTH_URL: "http://todo-backend-svc:2345/healthz"
   IMAGE_URL: "https://picsum.photos/1200"
   IMAGE_PATH: "/files/image.jpg"
   IMAGE_MAX_AGE: "600"

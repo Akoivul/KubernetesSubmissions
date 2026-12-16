@@ -5,11 +5,14 @@ Todo page with an image from Lorem Picsum that is cached for 10 minutes. Todos a
 ## Run in k3d
 
 ```bash
-k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2 --k3s-arg '--disable=traefik@server:0'
+kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/latest/download/install.yaml
+kubectl -n envoy-gateway-system rollout status deployment/envoy-gateway --timeout=180s
+kubectl apply -f ../../k3d/gatewayclass.yaml
 docker exec k3d-k3s-default-agent-0 mkdir -p /tmp/kube
 kubectl create namespace project
 kubectl apply -f ../../volumes/
-kubectl apply -f manifests/
+kubectl apply -k manifests/
 kubectl apply -f ../todo_backend/manifests/
 ```
 
@@ -18,6 +21,8 @@ View at http://localhost:8081 after a short time.
 ## Run in GKE
 
 Make sure the cluster has Gateway API enabled.
+
+To run in GKE, change `gatewayClassName` in `manifests/gateway.yaml` to `gke-l7-global-external-managed`.
 
 To run the backup CronJob, first create the key:
 

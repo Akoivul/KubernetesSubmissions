@@ -34,6 +34,17 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"ok")
             return
+        if self.path == "/healthz":
+            try:
+                query("SELECT 1")
+            except psycopg.Error as e:
+                print(f"Database health check failed: {e}", flush=True)
+                self.send_response(503)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.end_headers()
+            return
         if self.path != "/todos":
             self.send_error(404)
             return

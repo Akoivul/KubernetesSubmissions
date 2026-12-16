@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: todo-backend
-          image: akoivul/todo-backend:3.5
+          image: akoivul/todo-backend:4.2
           resources:
             requests:
               cpu: "10m"
@@ -31,3 +31,9 @@ spec:
                 name: todo-db-config
             - secretRef:
                 name: todo-db-secret
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+              path: /healthz
+              port: 3000
