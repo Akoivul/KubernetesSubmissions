@@ -4,6 +4,8 @@ Todo page with an image from Lorem Picsum that is cached for 10 minutes. Todos a
 
 ## Run in k3d
 
+These instructions assume no other Gateways are active.
+
 ```bash
 k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2 --k3s-arg '--disable=traefik@server:0'
 kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/latest/download/install.yaml
