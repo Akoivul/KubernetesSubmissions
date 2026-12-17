@@ -4,6 +4,8 @@ Todo page with an image from Lorem Picsum that is cached for 10 minutes. Todos a
 
 ## Run in k3d
 
+Run these commands from `the_project/todo_app/`.
+
 These instructions assume no other Gateways are active.
 
 ```bash

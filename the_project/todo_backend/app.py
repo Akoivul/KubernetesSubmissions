@@ -21,6 +21,7 @@ def init_db():
     while True:
         try:
             query("CREATE TABLE IF NOT EXISTS todos (id SERIAL PRIMARY KEY, content TEXT NOT NULL)")
+            query("ALTER TABLE todos ADD COLUMN IF NOT EXISTS done BOOLEAN NOT NULL DEFAULT FALSE")
             return
         except psycopg.OperationalError as e:
             print(f"Waiting for database: {e}", flush=True)
@@ -48,7 +49,10 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/todos":
             self.send_error(404)
             return
-        todos = [row[0] for row in query("SELECT content FROM todos ORDER BY id")]
+        todos = [
+            {"id": row[0], "content": row[1], "done": row[2]}
+            for row in query("SELECT id, content, done FROM todos ORDER BY id")
+        ]
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
@@ -70,6 +74,21 @@ class Handler(BaseHTTPRequestHandler):
         print(f"Added todo: {todo}", flush=True)
         self.send_response(303)
         self.send_header("Location", "/")
+        self.end_headers()
+
+    def do_PUT(self):
+        prefix = "/todos/"
+        todo_id = self.path[len(prefix):] if self.path.startswith(prefix) else ""
+        if not todo_id.isdecimal():
+            self.send_error(404)
+            return
+        if not query(
+            "UPDATE todos SET done = TRUE WHERE id = %s RETURNING id",
+            (int(todo_id),),
+        ):
+            self.send_error(404)
+            return
+        self.send_response(204)
         self.end_headers()
 
 

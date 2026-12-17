@@ -4,6 +4,8 @@ Two containers within a single pod and share a volume. log-writer generates a ra
 
 ## Run in k3d
 
+Run these commands from `log_output/`.
+
 ```bash
 k3d cluster create --agents 2 -p 8081:80@loadbalancer --port 8082:30080@agent:0 --k3s-arg '--disable=traefik@server:0'
 kubectl apply --server-side -f https://github.com/envoyproxy/gateway/releases/latest/download/install.yaml

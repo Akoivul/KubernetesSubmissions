@@ -6,6 +6,8 @@ The AnalysisTemplate assumes Prometheus is installed and available at `prom-prom
 
 ## Run in k3d
 
+Run these commands from `ping_pong/`.
+
 These instructions assume no other Gateways are active.
 
 ```bash

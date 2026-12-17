@@ -36,6 +36,17 @@ HTML = """<!DOCTYPE html>
     <ul>
 {todos}
     </ul>
+    <script>
+      async function markDone(id) {
+        try {
+          const response = await fetch("/todos/" + id, { method: "PUT" });
+          if (!response.ok) throw new Error(response.status);
+          location.reload();
+        } catch (error) {
+          alert("Could not mark todo as done.");
+        }
+      }
+    </script>
   </body>
 </html>
 """
@@ -60,6 +71,13 @@ def get_todos():
         return []
 
 
+def render_todo(todo):
+    content = html.escape(todo["content"])
+    if todo["done"]:
+        return f"<li><s>{content}</s> Done</li>"
+    return f'<li>{content} <button onclick="markDone({todo["id"]})">Mark done</button></li>'
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/healthz":
@@ -78,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/":
             refresh_image()
-            items = "".join(f"<li>{html.escape(t)}</li>" for t in get_todos())
+            items = "".join(render_todo(todo) for todo in get_todos())
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
